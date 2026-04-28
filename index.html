@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PA Pharmacology Cumulative Exam</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for compiling JSX in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.4s ease-out forwards;
+        }
+
+        /* Confetti Animations */
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: absolute;
+            top: -10px;
+            width: 10px;
+            height: 10px;
+            animation-name: fall;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+        }
+    </style>
+</head>
+<body class="bg-pink-50 text-gray-800 font-sans">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        // --- ICON COMPONENTS ---
+        const CheckCircle2 = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>;
+        const XCircle = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>;
+        const AlertCircle = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>;
+        const Award = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>;
+        const RotateCcw = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>;
+        const HeartPulse = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>;
+
+        // --- QUESTION BANK ---
+        const examQuestions = [
+          {
+            id: 1,
+            module: "Ophthalmology / Glaucoma",
+            taskArea: "Pharmacotherapy",
+            orderLevel: "2nd Order",
+            blooms: "Apply",
+            vignette: "A 68-year-old male with a medical history of chronic obstructive pulmonary disease (COPD) and essential hypertension presents for follow-up regarding his recently diagnosed primary open-angle glaucoma (POAG). His ophthalmologist recently started him on a first-line topical agent. During today's visit, the patient notes his eyelashes have grown significantly longer and his irises appear darker. Which of the following best describes the mechanism of action of the most likely medication?",
+            options: [
+              { id: 'A', text: 'Decreases aqueous humor production by blocking beta-adrenergic receptors', isCorrect: false, incorrectReason: 'Beta-blockers (like timolol) decrease production but do not cause eyelash growth, and are contraindicated in COPD.' },
+              { id: 'B', text: 'Increases conventional aqueous outflow by relaxing the trabecular meshwork via Rho kinase inhibition', isCorrect: false, incorrectReason: 'ROCK inhibitors (netarsudil) increase trabecular outflow but characteristically cause conjunctival hyperemia and corneal verticillata, not eyelash growth.' },
+              { id: 'C', text: 'Increases uveoscleral outflow of aqueous humor via selective agonism at FP prostanoid receptors', isCorrect: true, incorrectReason: '' },
+              { id: 'D', text: 'Decreases aqueous humor production by inhibiting the conversion of carbon dioxide to bicarbonate', isCorrect: false, incorrectReason: 'Carbonic anhydrase inhibitors (dorzolamide) decrease production but cause a bitter taste and burning, not pigmentation changes.' },
+              { id: 'E', text: 'Dual action of decreasing aqueous production and increasing uveoscleral outflow via Alpha-2 agonism', isCorrect: false, incorrectReason: 'Alpha-2 agonists (brimonidine) have a dual mechanism but are associated with allergy, fatigue, and CNS depression, not hypertrichosis.' }
+            ],
+            rationale: "The patient is experiencing hypertrichosis (eyelash growth) and iris hyperpigmentation, which are classic, permanent side effects of Prostaglandin Analogs (e.g., Latanoprost, Bimatoprost). These agents are 1st-line for POAG and work by binding to FP prostanoid receptors on the ciliary muscle, which increases the uveoscleral (unconventional) outflow of aqueous humor. They do not affect aqueous production."
+          },
+          {
+            id: 2,
+            module: "Rheumatology / Gout",
+            taskArea: "Clinical Intervention",
+            orderLevel: "2nd Order",
+            blooms: "Apply",
+            vignette: "A 45-year-old male presents to the urgent care clinic with sudden, excruciating pain and swelling in his right first metatarsophalangeal joint that began overnight. Joint aspiration confirms negatively birefringent, needle-shaped crystals. He has a history of peptic ulcer disease and severe heart failure. The clinician prescribes a medication that disrupts microtubule formation. Which of the following is the most likely adverse effect the patient should be counseled about?",
+            options: [
+              { id: 'A', text: 'Gastrointestinal bleeding and ulceration', isCorrect: false, incorrectReason: 'NSAIDs cause GI bleeding, but they inhibit COX enzymes, not microtubules. They are also contraindicated here due to his PUD and heart failure.' },
+              { id: 'B', text: 'Severe diarrhea and nausea', isCorrect: true, incorrectReason: '' },
+              { id: 'C', text: 'Hepatotoxicity and transaminitis', isCorrect: false, incorrectReason: 'While many drugs cause hepatotoxicity, the drug described (colchicine) is much more classically associated with rapid-onset GI epithelial toxicity (diarrhea).' },
+              { id: 'D', text: 'Urate nephrolithiasis', isCorrect: false, incorrectReason: 'Urate stones are a complication of uricosuric agents like Probenecid, which inhibit URAT1, not microtubules.' },
+              { id: 'E', text: 'Adrenal suppression', isCorrect: false, incorrectReason: 'Adrenal suppression is a risk of long-term systemic corticosteroids, not microtubule inhibitors.' }
+            ],
+            rationale: "The vignette describes an acute gout flare (podagra). Given his history of PUD and HF, NSAIDs are contraindicated. The prescribed drug that \"disrupts microtubule formation\" is Colchicine. Colchicine binds tubulin in rapidly dividing cells (like neutrophils), preventing their migration to the inflamed joint. Because it affects rapidly dividing cells, it heavily impacts the GI epithelium, making severe diarrhea, nausea, and vomiting the most common and immediate dose-limiting side effects."
+          },
+          {
+            id: 3,
+            module: "Osteoporosis",
+            taskArea: "Basic Science / Mechanism",
+            orderLevel: "1st Order",
+            blooms: "Understand",
+            vignette: "A 72-year-old postmenopausal female with a history of a recent vertebral fragility fracture has a DEXA scan revealing a T-score of -3.2 at the lumbar spine. Her physician decides to initiate an anabolic agent that possesses a unique dual mechanism of action. The medication is given as a monthly subcutaneous injection and carries a Black Box Warning for increased risk of myocardial infarction and stroke. What is the target of this medication?",
+            options: [
+              { id: 'A', text: 'Farnesyl pyrophosphate synthase', isCorrect: false, incorrectReason: 'This is the target of bisphosphonates (alendronate), which are purely antiresorptive, not anabolic.' },
+              { id: 'B', text: 'Receptor activator of nuclear factor kappa-B ligand (RANKL)', isCorrect: false, incorrectReason: 'This is the target of Denosumab, an antiresorptive biologic, not an anabolic agent with a CV black box warning.' },
+              { id: 'C', text: 'Sclerostin', isCorrect: true, incorrectReason: '' },
+              { id: 'D', text: 'Parathyroid hormone 1 (PTH1) receptor', isCorrect: false, incorrectReason: 'Teriparatide targets the PTH receptor and is anabolic, but it does not have a dual mechanism (it primarily increases formation) and its historical BBW was for osteosarcoma, not MI/stroke.' },
+              { id: 'E', text: 'Estrogen receptors in bone tissue', isCorrect: false, incorrectReason: 'Raloxifene is a SERM that targets estrogen receptors; it is antiresorptive, not anabolic.' }
+            ],
+            rationale: "The patient is being started on Romosozumab, which is indicated for severe osteoporosis (T-score <= -3.0 or prior fragility fractures). Romosozumab is a monoclonal antibody that inhibits Sclerostin. It has a UNIQUE dual mechanism: it simultaneously increases bone formation AND decreases bone resorption. It carries a strict Black Box Warning for cardiovascular events (MI, stroke, CV death) and should not be used in patients with a prior MI/stroke in the past 12 months."
+          },
+          {
+            id: 4,
+            module: "Rheumatology / DMARDs",
+            taskArea: "Pharmaceutical Care",
+            orderLevel: "2nd Order",
+            blooms: "Apply",
+            vignette: "A 48-year-old female with newly diagnosed moderate-to-severe rheumatoid arthritis is started on the first-line \"anchor\" conventional synthetic DMARD. She is advised to take the medication once weekly. To mitigate the most common systemic adverse effects, including mucositis, macrocytic anemia, and gastrointestinal upset, the provider should simultaneously prescribe which of the following supplements?",
+            options: [
+              { id: 'A', text: 'Cholecalciferol', isCorrect: false, incorrectReason: 'Vitamin D is used for osteoporosis prevention, not to mitigate the toxicities of the DMARD described.' },
+              { id: 'B', text: 'Folic acid', isCorrect: true, incorrectReason: '' },
+              { id: 'C', text: 'Pyridoxine', isCorrect: false, incorrectReason: 'Vitamin B6 (Pyridoxine) is given with Isoniazid to prevent peripheral neuropathy, not with RA medications.' },
+              { id: 'D', text: 'Leucovorin', isCorrect: false, incorrectReason: 'Leucovorin (folinic acid) is used as rescue therapy for high-dose chemotherapy methotrexate, not routine low-dose RA therapy.' },
+              { id: 'E', text: 'Cyanocobalamin', isCorrect: false, incorrectReason: 'Vitamin B12 is used for pernicious anemia, not specifically to offset the folate-depleting effects of this drug.' }
+            ],
+            rationale: "The patient is being started on Methotrexate (MTX), the first-line anchor csDMARD for rheumatoid arthritis. At low doses, it suppresses inflammation by inhibiting AICAR transformylase (increasing adenosine). However, it still mildly inhibits dihydrofolate reductase (DHFR), interfering with folate metabolism. Prescribing daily Folic Acid is standard of care to significantly reduce the incidence of MTX-induced mucosal ulcers, GI upset, hair loss, and macrocytic anemia."
+          },
+          {
+            id: 5,
+            module: "Pharmacokinetics",
+            taskArea: "Basic Science",
+            orderLevel: "1st Order",
+            blooms: "Remember",
+            vignette: "A 55-year-old male with a history of atrial fibrillation and epilepsy is currently managed with warfarin and carbamazepine. He presents to the clinic with subtherapeutic INRs despite reporting strict adherence to his warfarin regimen. The treating clinician suspects a drug-drug interaction. Which of the following best explains the mechanism behind the patient's subtherapeutic INR?",
+            options: [
+              { id: 'A', text: 'Carbamazepine displaces warfarin from albumin, increasing its clearance', isCorrect: false, incorrectReason: 'While protein binding displacement can happen, it usually transiently increases free drug (raising INR initially), not lowering it long-term.' },
+              { id: 'B', text: 'Carbamazepine inhibits CYP3A4, decreasing the metabolism of warfarin', isCorrect: false, incorrectReason: 'Inhibiting metabolism would increase warfarin levels, leading to an elevated (supratherapeutic) INR and bleeding risk.' },
+              { id: 'C', text: 'Carbamazepine induces CYP450 enzymes, increasing the metabolism of warfarin', isCorrect: true, incorrectReason: '' },
+              { id: 'D', text: 'Warfarin undergoes zero-order kinetics in the presence of carbamazepine', isCorrect: false, incorrectReason: 'Warfarin does undergo zero-order kinetics at high doses, but this doesn\'t explain the subtherapeutic level caused by a second drug.' },
+              { id: 'E', text: 'Carbamazepine increases the absorption of vitamin K in the gut', isCorrect: false, incorrectReason: 'Carbamazepine has no direct effect on Vitamin K absorption.' }
+            ],
+            rationale: "Carbamazepine is a potent CYP450 inducer (Mnemonic: CRAP GPS - Carbamazepine, Rifampin, Alcohol-chronic, Phenytoin / Griseofulvin, Phenobarbital, St. John's Wort). CYP inducers increase the expression of metabolic enzymes in the liver, leading to faster breakdown of substrate drugs like warfarin. This results in decreased serum levels of warfarin and a subtherapeutic INR (higher risk of clotting)."
+          },
+          {
+            id: 6,
+            module: "Dermatology",
+            taskArea: "Clinical Intervention",
+            orderLevel: "2nd Order",
+            blooms: "Apply",
+            vignette: "A 16-year-old female presents to the dermatology clinic for severe, nodulocystic acne that has been refractory to topical retinoids, topical antibiotics, and oral doxycycline. The clinician decides to initiate oral isotretinoin. Before prescribing this medication, which of the following is the most critical mandatory requirement?",
+            options: [
+              { id: 'A', text: 'Baseline fasting lipid panel and monthly monitoring', isCorrect: false, incorrectReason: 'While lipids (triglycerides) can elevate and should be monitored, it is not the strict, legal \"deal-breaker\" requirement before dispensing.' },
+              { id: 'B', text: 'Two negative pregnancy tests and enrollment in the iPLEDGE program', isCorrect: true, incorrectReason: '' },
+              { id: 'C', text: 'Screening for underlying depression and suicidal ideation', isCorrect: false, incorrectReason: 'Psychiatric monitoring is recommended due to historical concerns, but it is not the legally mandated step required to obtain the drug.' },
+              { id: 'D', text: 'Baseline liver function tests (LFTs) and monthly hepatic panels', isCorrect: false, incorrectReason: 'LFTs are checked, but they do not require a strict, federally mandated registry system prior to initiation.' },
+              { id: 'E', text: 'A signed waiver acknowledging the risk of permanent skin atrophy', isCorrect: false, incorrectReason: 'Isotretinoin does not typically cause permanent skin atrophy; topical corticosteroids do.' }
+            ],
+            rationale: "Oral isotretinoin is a powerful systemic retinoid used for severe, recalcitrant nodulocystic acne. It is a known Category X teratogen, causing severe, life-threatening birth defects. The FDA mandates that all patients (male and female), prescribers, and pharmacies enroll in the iPLEDGE risk management program. Female patients of childbearing potential must have two negative pregnancy tests before starting and use two forms of birth control simultaneously."
+          },
+          {ind
+            id: 7,
+            module: "Allergy & Immunology",
+            taskArea: "Health Maintenance",
+            orderLevel: "2nd Order",
+            blooms: "Apply",
+            vignette: "A 34-year-old male with a history of severe persistent asthma and nasal polyposis presents to the ER with an acute exacerbation of his asthma, facial flushing, and rhinorrhea. His wife mentions he took an over-the-counter medication 30 minutes ago for a headache. Which of the following pathways was most likely inhibited by the medication he ingested, leading to his current presentation?",
+            options: [
+              { id: 'A', text: '5-lipoxygenase (5-LOX)', isCorrect: false, incorrectReason: 'Inhibiting 5-LOX (e.g., Zileuton) would decrease leukotrienes and improve asthma, not cause an exacerbation.' },
+              { id: 'B', text: 'Cyclooxygenase (COX-1 and COX-2)', isCorrect: true, incorrectReason: '' },
+              { id: 'C', text: 'Phospholipase A2', isCorrect: false, incorrectReason: 'Inhibiting Phospholipase A2 (e.g., corticosteroids) prevents the formation of all downstream arachidonic acid metabolites, which treats inflammation rather than causing this specific syndrome.' },
+              { id: 'D', text: 'Histamine H1 receptors', isCorrect: false, incorrectReason: 'H1 blockers (antihistamines) are used to treat allergies and would not trigger this specific triad of symptoms.' },
+              { id: 'E', text: 'Leukotriene receptors', isCorrect: false, incorrectReason: 'Leukotriene receptor antagonists (Montelukast) are actually used to treat this condition, not trigger it.' }
+            ],
+            rationale: "This patient is exhibiting Aspirin-Exacerbated Respiratory Disease (AERD), also known as Samter's Triad (Asthma + Nasal Polyps + Aspirin Sensitivity). When a patient with AERD ingests an NSAID or Aspirin, it inhibits the COX enzymes. This blocks prostaglandin synthesis, causing the arachidonic acid pathway to \"shunt\" entirely down the 5-lipoxygenase (5-LOX) pathway, resulting in a massive overproduction of inflammatory Leukotrienes (LTs) that cause severe bronchoconstriction and anaphylaxis-like symptoms."
+          },
+          {
+            id: 8,
+            module: "Osteoarthritis",
+            taskArea: "Pharmacotherapy",
+            orderLevel: "1st Order",
+            blooms: "Remember",
+            vignette: "An 82-year-old male with a history of chronic kidney disease (Stage 3), congestive heart failure, and hypertension presents with worsening right knee pain due to osteoarthritis. He has failed non-pharmacologic interventions and oral acetaminophen. Which of the following is the most appropriate next step in pharmacotherapy for this specific patient?",
+            options: [
+              { id: 'A', text: 'Oral naproxen 500 mg twice daily', isCorrect: false, incorrectReason: 'Oral NSAIDs are strongly cautioned/contraindicated in patients with CKD and CHF as they can cause fluid retention and acute kidney injury.' },
+              { id: 'B', text: 'Oral celecoxib 200 mg daily', isCorrect: false, incorrectReason: 'While Celecoxib is COX-2 selective (sparing the GI tract), it still carries significant renal and cardiovascular risks, making it a poor choice in this patient.' },
+              { id: 'C', text: 'Topical diclofenac 1% gel', isCorrect: true, incorrectReason: '' },
+              { id: 'D', text: 'Oral tramadol 50 mg every 6 hours', isCorrect: false, incorrectReason: 'Tramadol is a weak opioid and is not recommended for routine OA management, especially in the elderly due to CNS effects, falls, and serotonin syndrome risks.' },
+              { id: 'E', text: 'Intra-articular hyaluronic acid injection', isCorrect: false, incorrectReason: 'HA injections are generally considered later-line or conditionally recommended; topical NSAIDs are strongly preferred first in this age group.' }
+            ],
+            rationale: "According to ACR Guidelines for Osteoarthritis, Topical NSAIDs (like diclofenac gel) are strongly recommended and are the PREFERRED first-line pharmacologic agents for knee OA in patients >= 75 years old. They provide localized pain relief with minimal systemic absorption, avoiding the renal, cardiovascular, and GI toxicities that oral NSAIDs would cause in an elderly patient with CKD and CHF."
+          },
+          {
+            id: 9,
+            module: "Rheumatology / DMARDs",
+            taskArea: "Health Maintenance",
+            orderLevel: "2nd Order",
+            blooms: "Apply",
+            vignette: "A 50-year-old male with severe, erosive rheumatoid arthritis has had an inadequate response to maximally tolerated doses of methotrexate. His rheumatologist plans to add a biologic TNF-alpha inhibitor (adalimumab) to his regimen. Before initiating this new therapy, the patient must undergo screening for which of the following?",
+            options: [
+              { id: 'A', text: 'Latent tuberculosis (TB) using a TST or IGRA', isCorrect: true, incorrectReason: '' },
+              { id: 'B', text: 'Glucose-6-phosphate dehydrogenase (G6PD) deficiency', isCorrect: false, incorrectReason: 'G6PD screening is required before starting drugs like Pegloticase or Probenecid, not TNF inhibitors.' },
+              { id: 'C', text: 'HLA-B*5801 allele testing', isCorrect: false, incorrectReason: 'HLA-B*5801 testing is required before starting Allopurinol in certain populations (e.g., Han Chinese, Korean) to prevent severe cutaneous reactions.' },
+              { id: 'D', text: 'Retinal toxicity via a baseline ophthalmologic exam', isCorrect: false, incorrectReason: 'Baseline and annual eye exams are required for Hydroxychloroquine (HCQ) therapy to monitor for bullseye maculopathy, not TNF inhibitors.' },
+              { id: 'E', text: 'Thiopurine methyltransferase (TPMT) activity', isCorrect: false, incorrectReason: 'TPMT testing is done before starting Azathioprine, to prevent severe myelosuppression.' }
+            ],
+            rationale: "Tumor Necrosis Factor (TNF) is a critical cytokine responsible for forming and maintaining granulomas that keep latent infections in check. Blocking TNF-alpha with biologics (Adalimumab, Infliximab, Etanercept) carries a high risk of reactivating latent tuberculosis and Hepatitis B. Therefore, mandatory pre-treatment screening for TB (via Tuberculin Skin Test or Interferon-Gamma Release Assay) and Hepatitis B is required before initiating any biologic DMARD."
+          },
+          {
+            id: 10,
+            module: "Ophthalmology / Glaucoma",
+            taskArea: "Mechanism of Action",
+            orderLevel: "1st Order",
+            blooms: "Understand",
+            vignette: "A 70-year-old patient with open-angle glaucoma is prescribed dorzolamide eye drops as an adjunct therapy. The patient complains of a bitter taste in their mouth shortly after administration and a stinging sensation upon instillation. Which of the following is the mechanism of action of this agent?",
+            options: [
+              { id: 'A', text: 'Inhibits the enzyme responsible for converting carbon dioxide to bicarbonate', isCorrect: true, incorrectReason: '' },
+              { id: 'B', text: 'Stimulates muscarinic receptors on the ciliary muscle', isCorrect: false, incorrectReason: 'This describes Pilocarpine (a cholinergic agonist), which increases trabecular outflow.' },
+              { id: 'C', text: 'Blocks beta-adrenergic receptors on the ciliary body epithelium', isCorrect: false, incorrectReason: 'This describes Timolol, which decreases production via cAMP reduction, but does not typically cause a bitter taste.' },
+              { id: 'D', text: 'Selectively stimulates Alpha-2 adrenergic receptors', isCorrect: false, incorrectReason: 'This describes Brimonidine, which has a dual action but is not a CAI.' },
+              { id: 'E', text: 'Inhibits Rho kinase in the trabecular meshwork', isCorrect: false, incorrectReason: 'This describes Netarsudil (ROCK inhibitor), which increases outflow.' }
+            ],
+            rationale: "Dorzolamide is a topical Carbonic Anhydrase Inhibitor (CAI). It works by inhibiting the enzyme carbonic anhydrase in the ciliary body, which reduces the formation of bicarbonate ions, subsequently decreasing fluid transport and reducing aqueous humor production. A classic, high-yield anchor for topical CAIs is the complaint of a \"bitter, metallic taste\" and burning/stinging upon instillation. CAIs are contraindicated in patients with severe Sulfa allergies."
+          },
+           {
+            id: 11,
+            module: "Dermatology",
+            taskArea: "Pharmacotherapy",
+            orderLevel: "1st Order",
+            blooms: "Remember",
+            vignette: "A 10-year-old boy presents with severe, pruritic, erythematous plaques with excoriations in his antecubital and popliteal fossae. He has a history of allergic rhinitis. First-line therapy with topical corticosteroids has been ineffective, and the skin in these areas is showing signs of atrophy. The provider prescribes a topical calcineurin inhibitor. Which of the following drugs belongs to this class?",
+            options: [
+              { id: 'A', text: 'Clobetasol', isCorrect: false, incorrectReason: 'Clobetasol is a super-high potency topical corticosteroid; it would worsen the skin atrophy.' },
+              { id: 'B', text: 'Tacrolimus', isCorrect: true, incorrectReason: '' },
+              { id: 'C', text: 'Mupirocin', isCorrect: false, incorrectReason: 'Mupirocin is a topical antibiotic used for impetigo or MRSA decolonization, not for atopic dermatitis inflammation.' },
+              { id: 'D', text: 'Isotretinoin', isCorrect: false, incorrectReason: 'Isotretinoin is a systemic retinoid used for severe acne.' },
+              { id: 'E', text: 'Ketoconazole', isCorrect: false, incorrectReason: 'Ketoconazole is an antifungal used for seborrheic dermatitis or tinea infections.' }
+            ],
+            rationale: "The patient has Atopic Dermatitis (eczema). Topical Calcineurin Inhibitors (TCIs), such as Tacrolimus (Protopic) and Pimecrolimus (Elidel), are second-line treatments used when topical steroids fail or cause side effects like skin atrophy. They work by inhibiting the activation of T-cells, dendritic cells, and mast cells without carrying the risk of skin thinning associated with prolonged steroid use."
+          },
+          {
+            id: 12,
+            module: "Allergy & Immunology",
+            taskArea: "Pharmaceutical Care",
+            orderLevel: "2nd Order",
+            blooms: "Apply",
+            vignette: "A 32-year-old female is prescribed an intranasal medication for the prophylactic management of her seasonal allergic rhinitis. The provider explains that this medication must be used consistently for several weeks before full efficacy is realized and that it works by stabilizing the cell membrane of specific immune cells, preventing their degranulation. Which medication was prescribed?",
+            options: [
+              { id: 'A', text: 'Fluticasone', isCorrect: false, incorrectReason: 'Fluticasone is an intranasal corticosteroid. It suppresses inflammatory cytokines but does not primarily act as a mast cell stabilizer.' },
+              { id: 'B', text: 'Diphenhydramine', isCorrect: false, incorrectReason: 'Diphenhydramine is a 1st-generation H1 antagonist; it blocks histamine receptors but does not prevent mast cell degranulation.' },
+              { id: 'C', text: 'Cromolyn sodium', isCorrect: true, incorrectReason: '' },
+              { id: 'D', text: 'Pseudoephedrine', isCorrect: false, incorrectReason: 'Pseudoephedrine is an alpha-adrenergic agonist used as a decongestant; it causes vasoconstriction.' },
+              { id: 'E', text: 'Epinephrine', isCorrect: false, incorrectReason: 'Epi is a life-saving alpha/beta agonist used for acute anaphylaxis, not daily prophylactic allergic rhinitis management.' }
+            ],
+            rationale: "Cromolyn sodium is a Mast Cell Stabilizer. Its mechanism of action involves preventing the degranulation of mast cells, thereby stopping the release of preformed inflammatory mediators like histamine and leukotrienes. Because it only prevents release and does not reverse existing inflammation, it must be used prophylactically and takes several weeks to achieve maximal effect."
+          },
+          {
+            id: 13,
+            module: "Rheumatology / DMARDs",
+            taskArea: "Basic Science / Mechanism",
+            orderLevel: "1st Order",
+            blooms: "Understand",
+            vignette: "Targeted synthetic DMARDs (tsDMARDs) offer the advantage of oral administration over injectable biologic DMARDs. Drugs in this class, such as tofacitinib and upadacitinib, reduce inflammation in rheumatoid arthritis by inhibiting a specific intracellular enzyme pathway. Which of the following is the target of these medications?",
+            options: [
+              { id: 'A', text: 'Tumor Necrosis Factor alpha (TNF-a)', isCorrect: false, incorrectReason: 'TNF-a is targeted by bDMARDs like Adalimumab and Infliximab,
